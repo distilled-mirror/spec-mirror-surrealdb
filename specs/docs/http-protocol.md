@@ -4,7 +4,7 @@ description: "Query and modify data over plain HTTP endpoints."
 canonical_url: "https://surrealdb.com/docs/reference/protocols/http-protocol"
 section: "Protocols and APIs"
 surrealdb_version: "4.x"
-last_modified: "2026-11-27T03:18:50Z"
+last_modified: "2026-12-02T06:51:03Z"
 ---
 
 > Full SurrealDB documentation index: https://surrealdb.com/docs/llms.txt
@@ -16,6 +16,26 @@ Query and modify data over plain HTTP endpoints.
 The HTTP endpoints exposed by SurrealDB instances provide a simple way to interact with the database over a traditional RESTful interface. This includes selecting and modifying one or more records, executing custom SurrealQL queries, and importing and exporting data.
 
 The endpoints are designed to be simple and easy to use in stateless environments, making them ideal for lightweight applications where a persistent database connection is not required.
+
+The table below shows which endpoint or setting fits a task, and where this page covers it.
+
+| Task | Endpoint or setting | Section |
+| --- | --- | --- |
+| Start a server to try the endpoints | `surreal db start` | [Setup](#setup) |
+| Run a SurrealQL query | `POST /sql` | [`POST /sql`](#sql) |
+| Send a username and password with a request | HTTP Basic authentication | [Authentication](#authentication) |
+| Sign in as a record user | `POST /signin` | [`POST /signin`](#signin) |
+| Read or write records by table and ID | `/key/:table` and `/key/:table/:id` | [`GET /key/:table`](#get-table) |
+| Store a datetime or record ID sent as JSON | A typed value in a JSON body | [Datetimes and other types in a JSON body](#datetimes-and-other-types-in-a-json-body) |
+| Load a large SurrealQL file | `POST /import` | [`POST /import`](#import) |
+| Export a database | `POST /export` | [`POST /export`](#export) |
+| Check that the server is running or ready | `/health` and `/ready` | [`GET /health`](#health) |
+| Put the namespace and database in the URL | Scoped URLs | [Scoped URLs](#scoped-urls) |
+| Keep a token in a browser cookie | `--cookie-auth` | [Cookie authentication](#cookie-authentication) |
+| Fix a `413 Payload Too Large` response | Request size limits | [Request size limits](#request-size-limits) |
+| Call an endpoint made with `DEFINE API` | `/api/:ns/:db/:endpoint` | [Custom endpoint at `/api/:ns/:db/:endpoint`](#custom) |
+| Read and write files in a bucket | `/bucket/:bucket` | [Buckets at `/bucket/:bucket`](#bucket) |
+| Keep a connection open over WebSocket | `GET /rpc` | [`GET /rpc`](#get-rpc) |
 
 ## Setup
 
