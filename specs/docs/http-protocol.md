@@ -4,7 +4,7 @@ description: "Query and modify data over plain HTTP endpoints."
 canonical_url: "https://surrealdb.com/docs/reference/protocols/http-protocol"
 section: "Protocols and APIs"
 surrealdb_version: "4.x"
-last_modified: "2026-12-03T00:21:24Z"
+last_modified: "2026-12-07T05:53:53Z"
 ---
 
 > Full SurrealDB documentation index: https://surrealdb.com/docs/llms.txt
@@ -43,9 +43,9 @@ The [`surreal db start`](/docs/reference/cli/db/commands/start.md) command witho
 
 The [local database serving](/docs/reference/studio.md) functionality on the SurrealDB Studio can also be used to start a server.
 
-## Querying via Postman
+## Using an HTTP client
 
-One convenient way to access these endpoints is via SurrealDB's Postman Collection. To do so, follow these steps:
+Any HTTP client can call these endpoints, such as cURL or a REST client like Postman or Bruno. SurrealDB publishes a Postman collection with a request for each endpoint. To use it, follow these steps:
 
 1. Open Postman
 2. Clone the [SurrealDB Postman Collection](https://postman.com/surrealdb/workspace/surrealdb/collection/19100500-3da237f3-588b-4252-8882-6d487c11116a)
