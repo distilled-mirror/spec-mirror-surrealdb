@@ -4,7 +4,7 @@ description: "Query and modify data over plain HTTP endpoints."
 canonical_url: "https://surrealdb.com/docs/reference/protocols/http-protocol"
 section: "Protocols and APIs"
 surrealdb_version: "4.x"
-last_modified: "2026-12-07T05:53:53Z"
+last_modified: "2026-12-08T06:22:09Z"
 ---
 
 > Full SurrealDB documentation index: https://surrealdb.com/docs/llms.txt
@@ -400,7 +400,7 @@ curl -X POST -H "Accept: application/json" \
 
 The path fixes the level the credentials act at. A body field that repeats the path is accepted. A body field that names something else answers `400`, and so does a namespace or database the path leaves out: `/ac/admins/signin` always signs in with a root access method, and `/ns/shop/signin` always signs in at the namespace level. Without `ac` in the path, the body can name an access method at the path's level.
 
-Scoped and unscoped signin requests from one client draw on the same [authentication rate limit](/docs/reference/cli/db/environment-variables.md#authentication-rate-limiting-environment-variables).
+Scoped and unscoped signin requests from one client draw on the same [authentication rate limit](/docs/reference/server/environment-variables.md#authentication-rate-limiting-environment-variables).
 
 ## Request size limits
 
@@ -434,7 +434,7 @@ The 1 MiB ceiling that a large query runs into applies only to the raw HTTP `/sq
 
 ### Tuning the limits
 
-Every limit above is set by an [environment variable](/docs/reference/cli/db/environment-variables.md#http-server-config) on a self-hosted server. From 3.0 those variables accept byte-size suffixes such as `16MiB` or `4GB`; on 2.x they take a raw byte count.
+Every limit above is set by an [environment variable](/docs/reference/server/environment-variables.md#http-server-config) on a self-hosted server. From 3.0 those variables accept byte-size suffixes such as `16MiB` or `4GB`; on 2.x they take a raw byte count.
 
 SurrealDB Cloud instances run the defaults listed above.
 
@@ -444,7 +444,7 @@ SurrealDB Cloud instances run the defaults listed above.
 
 _(since v3.3.0)_
 
-When the server is started with [`--query-timeout`](/docs/reference/cli/db/environment-variables.md#command-environment-variables) (`SURREAL_QUERY_TIMEOUT`), the same duration also limits the wall-clock time of a whole request on these endpoints:
+When the server is started with [`--query-timeout`](/docs/reference/server/environment-variables.md#command-environment-variables) (`SURREAL_QUERY_TIMEOUT`), the same duration also limits the wall-clock time of a whole request on these endpoints:
 
 - [`POST /sql`](#sql) and the `/sql` WebSocket.
 - [`POST /gql`](#gql).
@@ -472,7 +472,7 @@ A `/graphql` request that runs out of time returns a GraphQL response whose erro
 
 _(since v3.3.5)_
 
-When the server is started with [`SURREAL_MEMORY_THRESHOLD`](/docs/reference/cli/db/environment-variables.md#limits-config) and its tracked memory is above that size, `POST /rpc` refuses a request before it reads the body. The response is `503 Service Unavailable` with a `Retry-After: 1` header, so load balancers and clients can retry it once memory is released:
+When the server is started with [`SURREAL_MEMORY_THRESHOLD`](/docs/reference/server/environment-variables.md#limits-config) and its tracked memory is above that size, `POST /rpc` refuses a request before it reads the body. The response is `503 Service Unavailable` with a `Retry-After: 1` header, so load balancers and clients can retry it once memory is released:
 
 ```json title="Response"
 {
@@ -535,7 +535,7 @@ date: Tue, 03 Feb 2026 02:10:33 GMT
 
 This HTTP RESTful endpoint checks whether the storage engine responds, by reading one key in a read-only transaction. It returns `200` when the read succeeds and `500` when it fails, or `403` when the `health` route is denied by [capabilities](/docs/learn/security/authorization/capabilities.md#http-route-names).
 
-From SurrealDB 3.3.5, on a server started with [`SURREAL_MEMORY_THRESHOLD`](/docs/reference/cli/db/environment-variables.md#limits-config), `/health` also returns `503 Service Unavailable` once the memory threshold has refused every request without a break for `SURREAL_MEMORY_THRESHOLD_UNHEALTHY_AFTER` seconds, 60 by default. A process in that state does not release memory until it restarts, so a liveness probe on `/health` restarts it. A single moment below the threshold resets the count.
+From SurrealDB 3.3.5, on a server started with [`SURREAL_MEMORY_THRESHOLD`](/docs/reference/server/environment-variables.md#limits-config), `/health` also returns `503 Service Unavailable` once the memory threshold has refused every request without a break for `SURREAL_MEMORY_THRESHOLD_UNHEALTHY_AFTER` seconds, 60 by default. A process in that state does not release memory until it restarts, so a liveness probe on `/health` restarts it. A single moment below the threshold resets the count.
 
 `/health` stays reachable while the server is still starting up, so a `200` shows that the storage engine answers, not that startup has finished. [`GET /ready`](#ready) is the endpoint that reports whether it has.
 
@@ -1014,7 +1014,7 @@ From SurrealDB 4.0.2, the server can write a keyspace export to object storage i
 
 ### Setting the destination
 
-The operator sets the destination when the server starts, in [`SURREAL_KVEXPORT_DESTINATION`](/docs/reference/cli/db/environment-variables.md#keyspace-export-config), so no request names where the data goes or how to reach it. The value is a bucket address in the form that [`DEFINE BUCKET ... BACKEND`](/docs/reference/query-language/statements/define/bucket.md) takes, such as an S3, GCS or Azure address or a `file://` folder:
+The operator sets the destination when the server starts, in [`SURREAL_KVEXPORT_DESTINATION`](/docs/reference/server/environment-variables.md#keyspace-export-config), so no request names where the data goes or how to reach it. The value is a bucket address in the form that [`DEFINE BUCKET ... BACKEND`](/docs/reference/query-language/statements/define/bucket.md) takes, such as an S3, GCS or Azure address or a `file://` folder:
 
 ```bash
 SURREAL_KVEXPORT_DESTINATION="s3:/my-bucket?region=eu-west-1&prefix=exports" \
@@ -1126,7 +1126,7 @@ POST /signin
 
 This HTTP RESTful endpoint is used to access an existing account inside the SurrealDB database server.
 
-When [authentication rate limiting](/docs/reference/cli/db/environment-variables.md#authentication-rate-limiting-environment-variables) is enabled, an attempt beyond the client address's budget is refused with `429 Too Many Requests` and a `Retry-After` header giving the number of seconds to wait, and the error body says that too many authentication attempts were made from this client address. `/signin` and [`/signup`](#signup) draw on the same budget, and so does a request to any endpoint that carries HTTP Basic credentials. Authentication rate limiting is available from SurrealDB 3.3.
+When [authentication rate limiting](/docs/reference/server/environment-variables.md#authentication-rate-limiting-environment-variables) is enabled, an attempt beyond the client address's budget is refused with `429 Too Many Requests` and a `Retry-After` header giving the number of seconds to wait, and the error body says that too many authentication attempts were made from this client address. `/signin` and [`/signup`](#signup) draw on the same budget, and so does a request to any endpoint that carries HTTP Basic credentials. Authentication rate limiting is available from SurrealDB 3.3.
 
 ### Headers
 
@@ -1296,7 +1296,7 @@ Using the [user credentials](/docs/learn/security/authentication/users.md#record
 
 This HTTP RESTful endpoint is used to create an account inside the SurrealDB database server.
 
-When [authentication rate limiting](/docs/reference/cli/db/environment-variables.md#authentication-rate-limiting-environment-variables) is enabled, an attempt beyond the client address's budget is refused with `429 Too Many Requests` and a `Retry-After` header giving the number of seconds to wait. `/signup` shares its budget with [`/signin`](#signin). Authentication rate limiting is available from SurrealDB 3.3.
+When [authentication rate limiting](/docs/reference/server/environment-variables.md#authentication-rate-limiting-environment-variables) is enabled, an attempt beyond the client address's budget is refused with `429 Too Many Requests` and a `Retry-After` header giving the number of seconds to wait. `/signup` shares its budget with [`/signin`](#signin). Authentication rate limiting is available from SurrealDB 3.3.
 
 ### Header
 
@@ -1459,7 +1459,7 @@ _(since v4.0.0)_
 
 This endpoint signs in in the same way as [`POST /signin`](#signin), and takes the same headers and data. Instead of returning the token in the response body, it sets it in the `surreal_token` cookie. The server provides the endpoint only when it is started with `--cookie-auth`. See [Cookie authentication](#cookie-authentication) for the cookie attributes and the origins that can use it.
 
-The endpoint shares its [authentication rate limit](/docs/reference/cli/db/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signin`.
+The endpoint shares its [authentication rate limit](/docs/reference/server/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signin`.
 
 ### Example usage
 
@@ -1480,7 +1480,7 @@ _(since v4.0.0)_
 
 This endpoint signs up a record user in the same way as [`POST /signup`](#signup), and takes the same headers and data. Instead of returning the token in the response body, it sets it in the `surreal_token` cookie. The server provides the endpoint only when it is started with `--cookie-auth`. See [Cookie authentication](#cookie-authentication).
 
-The endpoint shares its [authentication rate limit](/docs/reference/cli/db/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signup`.
+The endpoint shares its [authentication rate limit](/docs/reference/server/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signup`.
 
 ### Example usage
 
@@ -1503,7 +1503,7 @@ This endpoint exchanges the `surreal_refresh` cookie that [`POST /signin/cookie`
 
 A refresh token can be used once. If the cookie is missing, or its refresh token has expired, has been revoked or has already been used, the endpoint answers `401` and does not change any cookie. Because each refresh token can be used once, two refreshes sent at the same time, for example from two tabs, cannot both succeed, so an application should send one refresh at a time.
 
-The endpoint shares its [authentication rate limit](/docs/reference/cli/db/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signin`.
+The endpoint shares its [authentication rate limit](/docs/reference/server/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signin`.
 
 ### Example usage
 
@@ -1525,7 +1525,7 @@ _(since v4.0.0)_
 
 This endpoint clears the `surreal_token` and `surreal_refresh` cookies that [`POST /signin/cookie`](#signin-cookie), [`POST /signup/cookie`](#signup-cookie) or [`POST /refresh/cookie`](#refresh-cookie) set. When the request carries a refresh cookie whose refresh token is valid, the server also revokes that refresh token, so it cannot be used again. The cookies are cleared whether or not the revocation succeeds. The server provides the endpoint only when it is started with `--cookie-auth`, and the request has to come from an allowed origin. See [Cookie authentication](#cookie-authentication).
 
-The endpoint shares its [authentication rate limit](/docs/reference/cli/db/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signin`.
+The endpoint shares its [authentication rate limit](/docs/reference/server/environment-variables.md#authentication-rate-limiting-environment-variables) budget with `/signin`.
 
 ### Example usage
 

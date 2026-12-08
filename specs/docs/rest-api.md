@@ -4,7 +4,7 @@ description: "How clients reach SurrealDB: HTTP endpoints, RPC over WebSocket, H
 canonical_url: "https://surrealdb.com/docs/reference/protocols"
 section: "Protocols and APIs"
 surrealdb_version: "4.x"
-last_modified: "2026-11-19T06:06:22Z"
+last_modified: "2026-12-08T06:22:09Z"
 ---
 
 > Full SurrealDB documentation index: https://surrealdb.com/docs/llms.txt
@@ -28,7 +28,7 @@ Any language or tool capable of making HTTP requests can interact with SurrealDB
 ## Encoding, errors and compatibility
 
 - [CBOR protocol](/docs/reference/protocols/cbor-protocol.md) - the CBOR encoding SurrealDB uses, and its custom tags.
-- [Errors](/docs/reference/protocols/errors.md) - the kind, wire code, structured details and cause that every error carries, in the same shape across every protocol and SDK.
+- [Errors](/docs/reference/server/errors.md) - the kind, wire code, structured details and cause that every error carries, in the same shape across every protocol and SDK.
 - [Compatibility matrix](/docs/reference/protocols/sql-compatibility.md) - what the PostgreSQL and MySQL dialects run, feature by feature, and what they refuse.
 
 ## Official SDKs
