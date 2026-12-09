@@ -4,7 +4,7 @@ description: "Query and modify data over plain HTTP endpoints."
 canonical_url: "https://surrealdb.com/docs/reference/protocols/http-protocol"
 section: "Protocols and APIs"
 surrealdb_version: "4.x"
-last_modified: "2026-12-08T06:22:09Z"
+last_modified: "2026-12-08T23:59:37Z"
 ---
 
 > Full SurrealDB documentation index: https://surrealdb.com/docs/llms.txt
@@ -1096,6 +1096,8 @@ Under the destination, an export with the id `X` writes numbered chunk objects, 
 While an export runs, it also holds `X/lock`, which reserves the id at the destination. The server keeps its list of exports in memory, so the lock is what stops two servers that write to one destination, such as the nodes of a cluster or an old and a new server during a replacement, from running an export under the same id. An export that finds the lock held by another ends as `failed` with the message "another export is writing this export id to the destination; start a new export under a new id", and writes and removes nothing. A finished export removes its lock once the manifest is written, so it leaves only its chunks and its manifest. An export that ends in any other way removes the lock last, once everything else it wrote is gone. If that removal does not complete, the lock stays and the id cannot be used again at that destination.
 
 Each chunk holds whole key and value records in key order, followed by a check value over them. The manifest lists every chunk with its first and last key, record count, size and check value, along with the totals, the keyspace version and an overall check value. The overall check value is the same as the digest that ends a `POST /kvexport` stream of the same snapshot, so the two can be compared.
+
+From SurrealDB 4.1, each chunk object is compressed with zstd by default, as one zstd frame, and the manifest declares `"format": 3` and `"compression": "zstd"`. Each chunk's entry in the manifest then has two sizes: `bytes`, the size of the chunk before compression, and `stored_bytes`, the size of the object as stored. The check values are over the data before compression, so they are the same with or without compression. Compression does not hide anything, because anyone who can read the objects can decompress them. Set `SURREAL_KVEXPORT_COMPRESSION` to `none` to write format 1, with uncompressed chunk objects and no `compression` or `stored_bytes` fields, for an importer that reads only format 1.
 
 The whole export is read from one snapshot, so it shows the datastore at one moment however long it runs. A chunk whose upload fails is read again from the same snapshot and uploaded again, up to five times. An export can hold up to 262,144 chunks, which is 16 TiB at the default chunk size, and one that would need more ends as `failed` with a message to start again with a larger `chunk_bytes`.
 
